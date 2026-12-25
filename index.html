@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى سميحة</title>
+  <style>
+    :root {
+      --bg: #16050a;
+      --card: rgba(44, 12, 22, 0.88);
+      --accent: #e5b869;
+      --accent-soft: #f7e2b8;
+      --text: #fff7f8;
+      --muted: #d8b4be;
+      --border: rgba(229, 184, 105, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #4a1224 0%, transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.85;
+    }
+    .lock-screen {
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg, #2b0914, #100307);
+      display: grid; place-items: center; padding: 24px; z-index: 50;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .lock-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .lock-box {
+      width: 100%; max-width: 390px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 26px; padding: 34px 24px; text-align: center;
+    }
+    .lock-box h1 { color: var(--accent-soft); font-size: 1.7rem; margin-bottom: 6px; }
+    .lock-box p { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .lock-box input {
+      width: 100%; padding: 14px; border-radius: 14px;
+      border: 1px solid rgba(229, 184, 105, 0.45);
+      background: rgba(0, 0, 0, 0.35); color: var(--text);
+      font-size: 1.15rem; text-align: center; letter-spacing: 5px; margin-bottom: 14px; outline: none;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 999px;
+      padding: 12px 26px; font-weight: 700; font-size: 0.95rem;
+      background: linear-gradient(135deg, var(--accent), #c9923a); color: #210710;
+    }
+    .error-msg { color: #ff98a8; font-size: 0.9rem; min-height: 22px; margin-top: 10px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 44px 20px 80px; display: grid; gap: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 26px; padding: 28px 24px;
+    }
+    .hero { text-align: center; }
+    .hero h2 { font-size: 2.2rem; color: var(--accent-soft); margin: 6px 0 8px; }
+    .hero p { color: var(--muted); }
+    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .vinyl-wrap { display: flex; align-items: center; gap: 16px; }
+    .vinyl {
+      width: 86px; height: 86px; border-radius: 50%;
+      background: repeating-radial-gradient(circle, #161616 0 3px, #222 4px, #161616 5px);
+      border: 3px solid rgba(229, 184, 105, 0.45);
+      animation: spin 7s linear infinite; animation-play-state: paused; flex-shrink: 0;
+    }
+    .vinyl.playing { animation-play-state: running; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .song-title { font-weight: 700; font-size: 1.15rem; color: var(--accent-soft); }
+    .gift-box { text-align: center; }
+    .gift-box h3 { color: var(--accent-soft); font-size: 1.35rem; margin-bottom: 10px; }
+    .secret-message {
+      display: none; margin-top: 20px; padding: 24px 20px;
+      border-radius: 20px; background: rgba(229, 184, 105, 0.09);
+      border: 1px dashed rgba(229, 184, 105, 0.55);
+      color: var(--accent-soft); text-align: right; white-space: pre-line;
+    }
+    .secret-message.open { display: block; }
+    .hearts { margin-top: 14px; text-align: center; color: var(--accent); direction: ltr; }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-box" id="lockForm">
+      <h1>إلى سميحة</h1>
+      <p>أدخلي كلمة السر لفتح رسالتك الخاصة</p>
+      <input type="password" id="passwordInput" placeholder="•••••••" inputmode="numeric" required />
+      <button type="submit">فتح</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </form>
+  </div>
+
+  <main class="container">
+    <section class="card hero">
+      <div style="color:var(--accent); font-size:0.88rem;">Feliz Año Nuevo</div>
+      <h2>إلى سميحة</h2>
+      <p>كل سنة وأنتِ طيبة وبخير وسعادة دائماً 🌷</p>
+    </section>
+
+    <section class="card">
+      <div class="player-top">
+        <div class="vinyl-wrap">
+          <div class="vinyl" id="vinyl"></div>
+          <div class="song-title">بروحي فتاة</div>
+        </div>
+        <button type="button" id="playBtn">إيقاف</button>
+      </div>
+      <audio id="audioPlayer" src="song.mp3" loop preload="auto"></audio>
+    </section>
+
+    <section class="card gift-box">
+      <h3>هدية صغيرة لك 🎁</h3>
+      <button type="button" id="giftBtn">افتحي الرسالة</button>
+      <div class="secret-message" id="secretMessage">احسن حاجة حصلتلي السنادي بعد نعم ربنا عليا الحمدلله انه بعتك ليا وانه جعلك فحياتي حتي لو تعاملنا مجرد صحاب عادي بس حبيت اشكرك علي وجودك معايا وبتأسفلك علي اي حاجة زعلتك حصلت مني، احنا خلاص في نهاية السنة وبتمني انك تنهي معاها اي زعل و اي مضايقة حصلتلك عمتا وخصوصا لو مني
+شكرا علي وجودك معايا السنادي(هي مش سنة كاملة بس هنمشيها يعني😂) شكرا علي كل لحظة حلوة كنتي السبب فيها، ان شاء الله مش اخر سنة نعرف فيها بعض وعقبال يارب يارب يارب كل السنين الجاية ان شاء الله ❤
+بتمنالك سنة سعيدة ان شاء الله ربنا يجعلها سنة سعيدة عليكي ويديم عليكي نعمه ويحظفك ويبارك في عمرك ويخليكي ليا ويديمك نعمة في حياتي❤🌷(حطتلك الورد بتاعتك اهو😂)
+<div class="hearts">feliz año ya samouha 🫶🫶❤</div></div>
+    </section>
+  </main>
+
+  <script>
+    const PASSCODE = "1272007";
+    const lockScreen = document.getElementById("lockScreen");
+    const lockForm = document.getElementById("lockForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const audio = document.getElementById("audioPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const vinyl = document.getElementById("vinyl");
+
+    async function startSong() {
+      try {
+        await audio.play();
+        vinyl.classList.add("playing");
+        playBtn.textContent = "إيقاف";
+      } catch {
+        playBtn.textContent = "تشغيل";
+      }
+    }
+
+    lockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passwordInput.value.trim() === PASSCODE) {
+        lockScreen.classList.add("hidden");
+        startSong();
+      } else {
+        errorMsg.textContent = "كلمة السر غير صحيحة، جربي تاني.";
+      }
+    });
+
+    playBtn.addEventListener("click", async () => {
+      if (audio.paused) {
+        await startSong();
+      } else {
+        audio.pause();
+        vinyl.classList.remove("playing");
+        playBtn.textContent = "تشغيل";
+      }
+    });
+
+    const giftBtn = document.getElementById("giftBtn");
+    const secretMessage = document.getElementById("secretMessage");
+    giftBtn.addEventListener("click", () => {
+      const isOpen = secretMessage.classList.toggle("open");
+      giftBtn.textContent = isOpen ? "إخفاء الرسالة" : "افتحي الرسالة";
+    });
+  </script>
+</body>
+</html>
